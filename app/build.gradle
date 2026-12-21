@@ -39,8 +39,11 @@ android {
         // R177：设置域新增「提交建议」入口（非破坏性改动），随标准/自启两树同步升版（两树恒差 1）。
         // R179（本地归档，未上线）：首页最近观看删除链路修复 + 封面字号曲线 + 直播选台字号 +
         //   默认海报尺寸（电视小/手机大）+ 双端启动后 30 分钟轮询检查更新；标准版升 6.8.0。
-        versionCode 680
-        versionName "6.8.0"
+        // R183（本地归档，未上线）：字号曲线统一（倍率 1.4~2.2 + 大屏补偿封顶 1.35）+ 封面 18sp/14sp 令牌 +
+        //   弹窗三层闭环（DialogPanel 全量 + 整块内容唯一滚动区 + 按钮行固定 + 宽度补偿 ≤88% + 弹窗密度封顶 420dp）+
+        //   功能区/收藏/历史/应用列表重排 + 详情页整页滚动；标准版升 6.8.2（自启版 6.8.3，两树恒差 1）。
+        versionCode 682
+        versionName "6.8.2"
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
