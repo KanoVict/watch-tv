@@ -42,8 +42,10 @@ android {
         // R183（本地归档，未上线）：字号曲线统一（倍率 1.4~2.2 + 大屏补偿封顶 1.35）+ 封面 18sp/14sp 令牌 +
         //   弹窗三层闭环（DialogPanel 全量 + 整块内容唯一滚动区 + 按钮行固定 + 宽度补偿 ≤88% + 弹窗密度封顶 420dp）+
         //   功能区/收藏/历史/应用列表重排 + 详情页整页滚动；标准版升 6.8.2（自启版 6.8.3，两树恒差 1）。
-        versionCode 682
-        versionName "6.8.2"
+        // R185（本地归档，未上线）：去掉全部版本在线更新功能 + 设置页「提交建议」改名「版本更新」（链接不变）；
+        //   标准版升 6.8.4（自启版 6.8.5，两树恒差 1）。
+        versionCode 684
+        versionName "6.8.4"
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
