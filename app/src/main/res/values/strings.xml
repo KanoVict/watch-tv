@@ -1,7 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">看电视</string>
+    <string name="app_name">蜂蜜</string>
 
     <!-- Live -->
     <string name="live_pass">Pass</string>
@@ -399,13 +399,34 @@
         <item>Extra</item>
     </string-array>
 
-    <string-array name="select_scale">
-        <item>Smart</item>
-        <item>16:9</item>
-        <item>4:3</item>
-        <item>Fill</item>
-        <item>Zoom</item>
-        <item>Original</item>
+    <string-array name="select_scale">
+
+
+
+        <item>Smart</item>
+
+
+
+        <item>16:9</item>
+
+
+
+        <item>4:3</item>
+
+
+
+        <item>Fill</item>
+
+
+
+        <item>Zoom</item>
+
+
+
+        <item>Original</item>
+
+
+
     </string-array>
 
     <string-array name="audio_effect_stability_levels">
