@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.BuildConfig;
@@ -14,6 +15,7 @@ import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.FragmentSettingBinding;
 import com.fongmi.android.tv.db.BackupManager;
@@ -21,12 +23,14 @@ import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.ConfigListener;
+import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.activity.ElderSettingsActivity;
 import com.fongmi.android.tv.utils.ElderLock;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.ArrayPickDialog;
+import com.fongmi.android.tv.ui.dialog.CategorySettingDialog;
 import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.ConfirmDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
@@ -59,6 +63,8 @@ import java.util.List;
 public class SettingFragment extends BaseFragment implements ConfigListener, ThemeDialog.Listener {
 
     private FragmentSettingBinding mBinding;
+    private SiteViewModel mViewModel;
+    private boolean pending;
 
     public static SettingFragment newInstance() {
         return new SettingFragment();
@@ -147,6 +153,34 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         mBinding.wallDefault.setOnClickListener(this::setWallDefault);
         mBinding.wallRefresh.setOnClickListener(this::setWallRefresh);
         mBinding.wallRefresh.setOnLongClickListener(this::onWallHistory);
+        mBinding.category.setOnClickListener(this::onCategory);
+        mViewModel = new ViewModelProvider(this).get(SiteViewModel.class);
+        mViewModel.getResult().observe(getViewLifecycleOwner(), this::onCategoryResult);
+    }
+
+    private void onCategory(View view) {
+        if (pending) return;
+        Site site = VodConfig.get().getHome();
+        if (site.isEmpty()) {
+            Notify.show(R.string.category_empty);
+            return;
+        }
+        pending = true;
+        Notify.progress(requireActivity());
+        mViewModel.homeContent();
+    }
+
+    private void onCategoryResult(Result result) {
+        if (!pending) return;
+        pending = false;
+        Notify.dismiss();
+        if (result == null) return;
+        if (result.getTypes().isEmpty()) {
+            Notify.show(result.getMsg().isEmpty() ? getString(R.string.category_empty) : result.getMsg());
+            return;
+        }
+        Site site = VodConfig.get().getHome();
+        CategorySettingDialog.show(requireActivity(), site.getKey(), site.getName(), result.getTypes());
     }
 
     @Override
