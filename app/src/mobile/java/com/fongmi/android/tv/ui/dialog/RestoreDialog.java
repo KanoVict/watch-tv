@@ -1,9 +1,12 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -21,6 +24,7 @@ import java.io.File;
 
 public class RestoreDialog extends BaseBottomSheetDialog implements RestoreAdapter.OnClickListener {
 
+    private final ActivityResultLauncher<String> picker = registerForActivityResult(new ActivityResultContracts.GetContent(), this::onFilePicked);
     private DialogRestoreBinding binding;
     private RestoreAdapter adapter;
     private Callback callback;
@@ -46,6 +50,21 @@ public class RestoreDialog extends BaseBottomSheetDialog implements RestoreAdapt
         binding.recycler.setHasFixedSize(false);
         binding.recycler.setAdapter(adapter = new RestoreAdapter(this));
         binding.recycler.setVisibility(adapter.getItemCount() == 0 ? View.GONE : View.VISIBLE);
+        binding.importFile.setOnClickListener(v -> picker.launch("*/*"));
+    }
+
+    private void onFilePicked(Uri uri) {
+        if (uri == null) return;
+        FragmentActivity activity = getActivity();
+        if (activity == null) return;
+        new AlertDialog.Builder(activity)
+                .setMessage(R.string.elder_confirm_restore_backup)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    BackupManager.restore(uri, callback != null ? callback : new Callback());
+                    dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     @Override
