@@ -52,6 +52,7 @@ import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.player.extractor.Source;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.service.DLNARendererService;
+import com.fongmi.android.tv.setting.CategorySetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.adapter.BaseDiffCallback;
 import com.fongmi.android.tv.ui.base.BaseActivity;
@@ -872,7 +873,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 否则 mResult 仍是空 Result，分类 chips 会丢失（手机版因无条件更新而无此问题）。
         if (!result.getTypes().isEmpty()) {
             // 只在这里更新分类列表（拷贝一份，避免 result 被复用后改动影响 chips）
-            mHomeTypes = new ArrayList<>(result.getTypes());
+            mHomeTypes = new ArrayList<>(CategorySetting.filter(getHome().getKey(), result.getTypes()));
             buildChips();
         }
     }
