@@ -16,11 +16,19 @@
         android:paddingBottom="16dp">
 
         <com.google.android.material.textview.MaterialTextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/restore_select"
             android:textColor="?attr/colorOnSurface"
             android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/import_file"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/restore_import"
+            app:cornerRadius="8dp" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
