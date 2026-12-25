@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.BuildConfig;
@@ -14,6 +15,7 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Live;
+import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.ActivitySettingBinding;
 import com.fongmi.android.tv.db.BackupManager;
@@ -21,8 +23,10 @@ import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.impl.LiveListener;
+import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.ui.dialog.CategorySettingDialog;
 import com.fongmi.android.tv.ui.dialog.ConfirmDialog;
 import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.DohDialog;
@@ -46,6 +50,8 @@ import java.util.List;
 public class SettingActivity extends BaseActivity implements ConfigListener, LiveListener, DohDialog.Listener {
 
     private ActivitySettingBinding mBinding;
+    private SiteViewModel mViewModel;
+    private boolean pending;
 
     public static void start(Activity activity) {
         activity.startActivity(new Intent(activity, SettingActivity.class));
@@ -168,6 +174,36 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
         mBinding.wallDefault.setOnClickListener(this::setWallDefault);
         mBinding.wallRefresh.setOnClickListener(this::setWallRefresh);
         mBinding.wallRefresh.setOnLongClickListener(this::onWallHistory);
+        mBinding.category.setOnClickListener(this::onCategory);
+    }
+
+    private void onCategory(View view) {
+        if (pending) return;
+        Site site = VodConfig.get().getHome();
+        if (site.isEmpty()) {
+            Notify.show(R.string.category_empty);
+            return;
+        }
+        pending = true;
+        Notify.progress(this);
+        if (mViewModel == null) {
+            mViewModel = new ViewModelProvider(this).get(SiteViewModel.class);
+            mViewModel.getResult().observe(this, this::onCategoryResult);
+        }
+        mViewModel.homeContent();
+    }
+
+    private void onCategoryResult(Result result) {
+        if (!pending) return;
+        pending = false;
+        Notify.dismiss();
+        if (result == null) return;
+        if (result.getTypes().isEmpty()) {
+            Notify.show(result.getMsg().isEmpty() ? getString(R.string.category_empty) : result.getMsg());
+            return;
+        }
+        Site site = VodConfig.get().getHome();
+        CategorySettingDialog.show(this, site.getKey(), site.getName(), result.getTypes());
     }
 
     @Override
