@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_title">分类管理</string>
+    <string name="category_save">保存</string>
+    <string name="category_move_up">上移</string>
+    <string name="category_move_down">下移</string>
+    <string name="category_keep_one">至少保留一个分类</string>
+    <string name="category_empty">当前接口没有可用分类</string>
+    <string name="category_saved">分类已保存</string>
+</resources>
