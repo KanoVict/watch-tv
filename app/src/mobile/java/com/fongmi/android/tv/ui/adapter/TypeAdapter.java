@@ -7,9 +7,11 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.databinding.AdapterTypeBinding;
+import com.fongmi.android.tv.setting.CategorySetting;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
@@ -49,7 +51,7 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
         //   「两个推荐 + 分类翻倍」：mItems = [推荐, 推荐, A, B, 推荐, A, B]。
         //   修在数据源头，所有调用方都安全；不要再依赖「调用前记得 clear」这种口头约定。
         mItems.clear();
-        mItems.addAll(result.getTypes());
+        mItems.addAll(CategorySetting.filter(VodConfig.get().getHome().getKey(), result.getTypes()));
         if (!result.getList().isEmpty()) mItems.add(0, home());
         if (!mItems.isEmpty()) mItems.get(0).setSelected(true);
         notifyDataSetChanged();
