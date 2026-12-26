@@ -24,7 +24,9 @@ import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.model.SiteViewModel;
+import com.fongmi.android.tv.setting.MinorMode;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.ui.activity.AdvancedSettingActivity;
 import com.fongmi.android.tv.ui.activity.ElderSettingsActivity;
 import com.fongmi.android.tv.utils.ElderLock;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
@@ -136,6 +138,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         mBinding.doh.setOnClickListener(this::setDoh);
         mBinding.live.setOnClickListener(this::onLive);
         mBinding.elderSettings.setOnClickListener(this::onElderSettings);
+        mBinding.advancedSettings.setOnClickListener(this::onAdvancedSettings);
         mBinding.wall.setOnClickListener(this::onWall);
         mBinding.cache.setOnClickListener(this::onCache);
         mBinding.backup.setOnClickListener(this::onBackup);
@@ -159,7 +162,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     }
 
     private void onCategory(View view) {
-        if (pending) return;
+        if (blockedByMinorMode() || pending) return;
         Site site = VodConfig.get().getHome();
         if (site.isEmpty()) {
             Notify.show(R.string.category_empty);
@@ -248,6 +251,12 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         RefreshEvent.theme();
     }
 
+    private boolean blockedByMinorMode() {
+        if (!MinorMode.isEnabled()) return false;
+        Notify.show(R.string.minor_locked);
+        return true;
+    }
+
     /** 数据源锁生效时提示并拦截（与电视端 blockedBySiteLock 同语义）。 */
     private boolean blockedBySiteLock() {
         if (!ElderLock.isLocked()) return false;
@@ -263,7 +272,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     }
 
     private void onVod(View view) {
-        if (blockedBySiteLock()) return;
+        if (blockedByMinorMode() || blockedBySiteLock()) return;
         ConfigDialog.create().vod().show(this);
     }
 
@@ -280,12 +289,16 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         ElderSettingsActivity.start(requireActivity());
     }
 
+    private void onAdvancedSettings(View view) {
+        AdvancedSettingActivity.start(requireActivity());
+    }
+
     private void onWall(View view) {
         ConfigDialog.create().wall().show(this);
     }
 
     private boolean onVodEdit(View view) {
-        if (blockedBySiteLock()) return true;
+        if (blockedByMinorMode() || blockedBySiteLock()) return true;
         ConfigDialog.create().vod().edit().show(this);
         return true;
     }
@@ -302,6 +315,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     }
 
     private void onVodHistory(View view) {
+        if (blockedByMinorMode()) return;
         HistoryDialog.create().vod().show(this);
     }
 
@@ -389,6 +403,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     }
 
     private void onRestore(View view) {
+        if (blockedByMinorMode()) return;
         PermissionUtil.requestFile(this, allGranted -> RestoreDialog.create().show(requireActivity(), new Callback() {
             @Override
             public void success() {
