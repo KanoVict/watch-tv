@@ -117,6 +117,10 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout" />
 
         <activity
+            android:name=".ui.activity.AdvancedSettingActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout" />
+
+        <activity
             android:name=".ui.activity.SiteManageActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout" />
 
