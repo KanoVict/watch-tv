@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.db.AppDatabase;
+import com.fongmi.android.tv.setting.MinorMode;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -32,7 +33,12 @@ public class Backup {
 
     public static Backup create() {
         Backup backup = new Backup();
-        backup.setPrefers(Prefers.getPrefers().getAll());
+        Map<String, Object> prefers = new HashMap<>();
+        for (Map.Entry<String, ?> entry : Prefers.getPrefers().getAll().entrySet()) {
+            if (MinorMode.isMinorKey(entry.getKey())) continue;
+            prefers.put(entry.getKey(), entry.getValue());
+        }
+        backup.setPrefers(prefers);
         backup.setSite(AppDatabase.get().getSiteDao().findAll());
         backup.setLive(AppDatabase.get().getLiveDao().findAll());
         backup.setKeep(AppDatabase.get().getKeepDao().findAll());
@@ -58,7 +64,10 @@ public class Backup {
         AppDatabase.get().getKeepDao().insertOrUpdate(getKeep());
         AppDatabase.get().getConfigDao().insertOrUpdate(getConfig());
         AppDatabase.get().getHistoryDao().insertOrUpdate(getHistory());
-        for (Map.Entry<String, ?> entry : getPrefers().entrySet()) Prefers.put(entry.getKey(), entry.getValue());
+        for (Map.Entry<String, ?> entry : getPrefers().entrySet()) {
+            if (MinorMode.isMinorKey(entry.getKey())) continue;
+            Prefers.put(entry.getKey(), entry.getValue());
+        }
     }
 
     public List<Site> getSite() {
