@@ -2,6 +2,7 @@ package com.fongmi.android.tv.setting;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Class;
+import com.fongmi.android.tv.bean.Vod;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.annotations.SerializedName;
 
@@ -21,6 +22,8 @@ public class CategorySetting {
         public List<String> order;
         @SerializedName("hidden")
         public List<String> hidden;
+        @SerializedName("hidden_names")
+        public List<String> hiddenNames;
     }
 
     public static String id(Class item) {
@@ -37,11 +40,24 @@ public class CategorySetting {
         }
     }
 
-    public static void save(String key, List<String> order, List<String> hidden) {
+    public static void save(String key, List<String> order, List<String> hidden, List<String> hiddenNames) {
         Config config = new Config();
         config.order = new ArrayList<>(order);
         config.hidden = new ArrayList<>(hidden);
+        config.hiddenNames = new ArrayList<>(hiddenNames);
         Prefers.put(PREFIX + key, App.gson().toJson(config));
+    }
+
+    public static List<Vod> filterSearch(String key, List<Vod> list) {
+        if (list == null || list.isEmpty()) return list;
+        Config config = getConfig(key);
+        if (config == null || config.hiddenNames == null || config.hiddenNames.isEmpty()) return list;
+        Set<String> names = new HashSet<>();
+        for (String name : config.hiddenNames) if (name != null && !name.trim().isEmpty()) names.add(name.trim());
+        if (names.isEmpty()) return list;
+        List<Vod> result = new ArrayList<>();
+        for (Vod vod : list) if (!names.contains(vod.getTypeName())) result.add(vod);
+        return result;
     }
 
     public static List<Class> filter(String key, List<Class> types) {
