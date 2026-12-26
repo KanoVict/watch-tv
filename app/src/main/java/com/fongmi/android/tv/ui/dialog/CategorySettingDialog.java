@@ -45,7 +45,7 @@ public class CategorySettingDialog {
         container.setPadding(padding, ResUtil.dp2px(8), padding, ResUtil.dp2px(8));
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(container);
-        List<View> rows = new ArrayList<>();
+        List<ViewGroup> rows = new ArrayList<>();
         render(activity, container, items, hidden, rows);
 
         String title = activity.getString(R.string.category_title);
@@ -76,7 +76,7 @@ public class CategorySettingDialog {
         dialog.show();
     }
 
-    private static void render(Activity activity, LinearLayout container, List<Class> items, Set<String> hidden, List<View> rows) {
+    private static void render(Activity activity, LinearLayout container, List<Class> items, Set<String> hidden, List<ViewGroup> rows) {
         container.removeAllViews();
         rows.clear();
         for (int i = 0; i < items.size(); i++) {
@@ -119,7 +119,7 @@ public class CategorySettingDialog {
         }
     }
 
-    private static void move(Activity activity, LinearLayout container, List<Class> items, Set<String> hidden, List<View> rows, int index, int delta) {
+    private static void move(Activity activity, LinearLayout container, List<Class> items, Set<String> hidden, List<ViewGroup> rows, int index, int delta) {
         int target = index + delta;
         if (target < 0 || target >= items.size()) return;
         items.add(target, items.remove(index));
