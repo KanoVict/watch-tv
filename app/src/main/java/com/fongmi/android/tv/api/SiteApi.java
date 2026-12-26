@@ -12,6 +12,7 @@ import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
+import com.fongmi.android.tv.setting.CategorySetting;
 import com.fongmi.android.tv.player.extractor.Source;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Sniffer;
@@ -197,6 +198,7 @@ public class SiteApi {
             SpiderDebug.log("search", searchContent);
             Result result = Result.fromJson(searchContent);
             for (Vod vod : result.getList()) vod.setSite(site);
+            result.setList(CategorySetting.filterSearch(site.getKey(), result.getList()));
             return result;
         } else {
             ArrayMap<String, String> params = new ArrayMap<>();
@@ -208,6 +210,7 @@ public class SiteApi {
             SpiderDebug.log("search", searchContent);
             Result result = fetchPic(site, Result.fromType(site.getType(), searchContent));
             for (Vod vod : result.getList()) vod.setSite(site);
+            result.setList(CategorySetting.filterSearch(site.getKey(), result.getList()));
             return result;
         }
     }
