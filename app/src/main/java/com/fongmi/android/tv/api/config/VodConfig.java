@@ -3,6 +3,7 @@ package com.fongmi.android.tv.api.config;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.Decoder;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.bean.Config;
@@ -13,6 +14,8 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.setting.MinorMode;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.SiteVisibility;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.bean.Doh;
@@ -74,6 +77,13 @@ public class VodConfig extends BaseConfig {
     }
 
     public static void load(Config config, Callback callback) {
+        if (MinorMode.isEnabled() && config != null) {
+            Config current = get().getConfig();
+            if (current.getId() != 0 && (current.getId() != config.getId() || !TextUtils.equals(current.getUrl(), config.getUrl()))) {
+                Notify.show(R.string.minor_source_locked);
+                return;
+            }
+        }
         get().clear().config(config).load(callback);
     }
 
@@ -443,6 +453,10 @@ public class VodConfig extends BaseConfig {
     }
 
     public void setHome(Site site) {
+        if (MinorMode.isEnabled() && !TextUtils.equals(site.getKey(), getHome().getKey())) {
+            Notify.show(R.string.minor_source_locked);
+            return;
+        }
         setHome(getConfig(), site, true);
         RefreshEvent.home();
     }
