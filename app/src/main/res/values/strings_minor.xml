@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="advanced_setting_title">高级设置</string>
+    <string name="advanced_setting_entry">高级设置</string>
+    <string name="minor_mode_title">未成年模式</string>
+    <string name="minor_mode_on">已开启</string>
+    <string name="minor_mode_off">未开启</string>
+    <string name="minor_enable_title">开启未成年模式</string>
+    <string name="minor_enable_message">请输入 4 位数字口令</string>
+    <string name="minor_confirm_title">确认口令</string>
+    <string name="minor_confirm_message">请再次输入 4 位数字口令</string>
+    <string name="minor_disable_title">关闭未成年模式</string>
+    <string name="minor_disable_message">请输入 4 位数字口令</string>
+    <string name="minor_pin_hint">4 位数字口令</string>
+    <string name="minor_pin_invalid">请输入四位数字</string>
+    <string name="minor_pin_mismatch">两次输入不一致</string>
+    <string name="minor_pin_wrong">口令错误</string>
+    <string name="minor_enabled">未成年模式已开启</string>
+    <string name="minor_disabled">未成年模式已关闭</string>
+    <string name="minor_source_locked">未成年模式已开启，不可切换数据源</string>
+    <string name="minor_locked">未成年模式已开启，此操作不可用</string>
+</resources>
