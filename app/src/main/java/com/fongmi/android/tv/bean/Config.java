@@ -109,9 +109,17 @@ public class Config {
         return AppDatabase.get().getConfigDao().findOne(type);
     }
 
+    public static final String DEFAULT_LIVE_URL = "https://cdn.jsdelivr.net/gh/Supprise0901/TVBox_live@main/live.txt";
+
     public static Config live() {
         Config item = AppDatabase.get().getConfigDao().findOne(1);
-        return item == null ? create(1) : item;
+        if (item == null) return create(1, DEFAULT_LIVE_URL, "蜂蜜直播");
+        if (item.getUrl() != null && item.getUrl().contains("iptv-org.github.io")) {
+            item.setUrl(DEFAULT_LIVE_URL);
+            item.setName("蜂蜜直播");
+            item.update();
+        }
+        return item;
     }
 
     public static Config wall() {
