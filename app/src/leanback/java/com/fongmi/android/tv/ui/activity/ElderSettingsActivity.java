@@ -15,6 +15,7 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.ActivityElderSettingsBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.setting.MinorMode;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.ConfirmDialog;
@@ -102,6 +103,10 @@ public class ElderSettingsActivity extends BaseActivity {
 
     /** 一键锁定：进入锁定页挑选数据源、直播源与播放线路。 */
     private void onLock(View view) {
+        if (MinorMode.isEnabled()) {
+            Notify.show(R.string.minor_locked);
+            return;
+        }
         ElderLockActivity.start(this);
     }
 
