@@ -24,6 +24,7 @@ import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.impl.LiveListener;
 import com.fongmi.android.tv.model.SiteViewModel;
+import com.fongmi.android.tv.setting.MinorMode;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.CategorySettingDialog;
@@ -94,6 +95,12 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     private void refreshConfigText() {
         mBinding.vodUrl.setText(ElderLock.isLocked() ? getString(R.string.elder_site_locked_hint) : VodConfig.getDesc());
         mBinding.liveUrl.setText((ElderLock.isLiveLocked() || ElderLock.isLocked()) ? getString(R.string.elder_live_locked_hint) : LiveConfig.getDisplayDesc());
+    }
+
+    private boolean blockedByMinorMode() {
+        if (!MinorMode.isEnabled()) return false;
+        Notify.show(R.string.minor_locked);
+        return true;
     }
 
     /** 数据源锁生效时提示并拦截（返回 true 表示已拦下）。 */
@@ -169,6 +176,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
         mBinding.wall.setOnLongClickListener(this::onWallEdit);
         mBinding.incognito.setOnClickListener(this::setIncognito);
         mBinding.elderSettings.setOnClickListener(this::onElderSettings);
+        mBinding.advancedSettings.setOnClickListener(this::onAdvancedSettings);
         mBinding.vodHistory.setOnClickListener(this::onVodHistory);
         mBinding.liveHistory.setOnClickListener(this::onLiveHistory);
         mBinding.wallDefault.setOnClickListener(this::setWallDefault);
@@ -178,7 +186,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     }
 
     private void onCategory(View view) {
-        if (pending) return;
+        if (blockedByMinorMode() || pending) return;
         Site site = VodConfig.get().getHome();
         if (site.isEmpty()) {
             Notify.show(R.string.category_empty);
@@ -271,7 +279,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     }
 
     private void onVod(View view) {
-        if (blockedBySiteLock()) return;
+        if (blockedByMinorMode() || blockedBySiteLock()) return;
         ConfigDialog.create().vod().show(this);
     }
 
@@ -285,7 +293,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     }
 
     private boolean onVodEdit(View view) {
-        if (blockedBySiteLock()) return true;
+        if (blockedByMinorMode() || blockedBySiteLock()) return true;
         ConfigDialog.create().vod().edit().show(this);
         return true;
     }
@@ -302,7 +310,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     }
 
     private void onVodHistory(View view) {
-        if (blockedBySiteLock()) return;
+        if (blockedByMinorMode() || blockedBySiteLock()) return;
         HistoryDialog.create().vod().show(this);
     }
 
@@ -387,6 +395,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     }
 
     private void onRestore(View view) {
+        if (blockedByMinorMode()) return;
         PermissionUtil.requestFile(this, allGranted -> RestoreDialog.create().callback(new Callback() {
             @Override
             public void success() {
@@ -414,6 +423,10 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
      */
     private void onElderSettings(View view) {
         ElderSettingsActivity.start(this);
+    }
+
+    private void onAdvancedSettings(View view) {
+        AdvancedSettingActivity.start(this);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
