@@ -59,16 +59,21 @@ public class CategorySettingDialog {
         dialog.setOnShowListener(d -> dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
             List<String> order = new ArrayList<>();
             List<String> hiddenIds = new ArrayList<>();
+            List<String> hiddenNames = new ArrayList<>();
             for (Class item : items) {
                 String id = CategorySetting.id(item);
                 order.add(id);
-                if (hidden.contains(id)) hiddenIds.add(id);
+                if (hidden.contains(id)) {
+                    hiddenIds.add(id);
+                    String name = item.getTypeName().trim();
+                    if (!TextUtils.isEmpty(name)) hiddenNames.add(name);
+                }
             }
             if (hiddenIds.size() >= items.size()) {
                 Notify.show(R.string.category_keep_one);
                 return;
             }
-            CategorySetting.save(siteKey, order, hiddenIds);
+            CategorySetting.save(siteKey, order, hiddenIds, hiddenNames);
             Notify.show(R.string.category_saved);
             RefreshEvent.home();
             dialog.dismiss();
