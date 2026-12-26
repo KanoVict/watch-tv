@@ -84,11 +84,14 @@ jobs:
       - name: Create or update Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v6.8.4-honey-1
+          tag_name: v6.8.4-honey-2
           name: 蜂蜜 TVBox 6.8.4
           body: |
             基于 watch-tv 6.8.4 源码构建的「蜂蜜」版 TVBox。
             - 设置中新增「分类管理」：可勾选显示/隐藏分类、上移/下移排序，按站点保存，保存后影视区立即生效。
+            - 隐藏分类中的条目在搜索时也会被屏蔽（按源生效，不影响其它源同名内容）。
+            - 高级设置新增「未成年模式」：4 位口令开关，开启后锁定分类管理、点播源切换/编辑/历史、备份恢复和长辈一键锁定；备份不含未成年模式设置。
+            - 默认直播源改为中文频道列表（含 CCTV、卫视等）。
             - 手机端恢复备份支持通过系统文件选择器导入其他设备导出的备份（.tv gzip 或纯 JSON）。
             包含 leanback（TV）和 mobile（手机）两个版本，每个版本含 arm64-v8a 与 armeabi-v7a。
           files: output/*.apk
